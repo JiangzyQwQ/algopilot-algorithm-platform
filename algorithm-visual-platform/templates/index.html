@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AlgoPilot 算法可视化与智能代码辅助平台</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+          <div>
+            <h1>AlgoPilot 智能算法平台</h1>
+            <p>融合算法可视化、题解生成和代码审查的一体化学习观察台</p>
+          </div>
+        </div>
+        <div class="header-stats">
+          <div>
+            <span>当前算法</span>
+            <strong id="algoName">A* 寻路</strong>
+          </div>
+          <div>
+            <span>步骤进度</span>
+            <strong id="headerProgress">0 / 0</strong>
+          </div>
+          <div>
+            <span>运行状态</span>
+            <strong id="status">就绪</strong>
+          </div>
+          <div>
+            <span>界面主题</span>
+            <strong><button id="themeToggle" class="mini-action" type="button">深色模式</button></strong>
+          </div>
+        </div>
+      </header>
+
+      <section class="dashboard" aria-label="项目概览">
+        <div class="dash-card">
+          <span>可视化条目</span>
+          <strong id="dashImplemented">15</strong>
+        </div>
+        <div class="dash-card">
+          <span>目录条目</span>
+          <strong id="dashCatalog">78</strong>
+        </div>
+        <div class="dash-card">
+          <span>覆盖类别</span>
+          <strong id="dashCategories">10</strong>
+        </div>
+        <div class="dash-card dash-wide">
+          <span>推荐下一步</span>
+          <strong id="dashNext">从图论路线开始演示</strong>
+        </div>
+        <button id="openAssistant" class="dash-action assistant-action" type="button">AI 代码助手</button>
+        <button id="openComplexity" class="dash-action" type="button">复杂度对比</button>
+      </section>
+
+      <main class="layout">
+        <aside class="panel controls">
+          <div class="section-title">
+            <span>Algorithm Lab</span>
+            <strong>控制台</strong>
+          </div>
+          <button id="openCatalog" class="catalog-open" type="button">打开 OI Wiki 算法目录</button>
+
+          <div class="tabs" id="shortcutTabs" role="tablist" aria-label="算法选择">
+            <button class="tab active" data-algo="astar"><span>A*</span><small>寻路</small></button>
+            <button class="tab" data-algo="knapsack"><span>DP</span><small>背包</small></button>
+            <button class="tab" data-algo="union"><span>DSU</span><small>并查集</small></button>
+            <button class="tab" data-algo="dijkstra"><span>SP</span><small>最短路</small></button>
+            <button class="tab" data-algo="topo"><span>DAG</span><small>拓扑序</small></button>
+            <button class="tab" data-algo="kmp"><span>KMP</span><small>字符串</small></button>
+            <button class="tab" data-algo="quick"><span>QS</span><small>快排</small></button>
+          </div>
+
+          <div class="algo-card">
+            <span id="algoBadge">Graph Search</span>
+            <h2 id="algoTitle">A* 寻路</h2>
+            <p id="algoDesc">观察 open set、closed set、当前节点和最短路径如何逐步形成。</p>
+          </div>
+
+          <section class="control-group route-panel">
+            <label>推荐学习路线</label>
+            <div class="route-list" id="routeList"></div>
+          </section>
+
+          <section class="control-group" data-panel="astar">
+            <label>地图大小 <span id="sizeValue">14</span></label>
+            <input id="gridSize" type="range" min="8" max="24" value="14">
+            <label>障碍比例 <span id="wallValue">22%</span></label>
+            <input id="wallRatio" type="range" min="5" max="38" value="22">
+            <label class="check-row"><input id="customMap" type="checkbox"> 使用手动地图</label>
+            <div class="custom-tools" id="astarEditorTools">
+              <button class="tool-btn active" data-tool="wall" type="button">画障碍</button>
+              <button class="tool-btn" data-tool="start" type="button">设起点</button>
+              <button class="tool-btn" data-tool="goal" type="button">设终点</button>
+              <button id="clearMap" type="button">清空</button>
+            </div>
+            <p class="field-help">开启后，在中间网格点击单元格即可编辑。点击“生成”会使用你手动设置的地图。</p>
+          </section>
+
+          <section class="control-group hidden" data-panel="knapsack">
+            <label>物品数量 <span id="itemValue">6</span></label>
+            <input id="itemCount" type="range" min="3" max="10" value="6">
+            <label>背包容量 <span id="capacityValue">12</span></label>
+            <input id="capacity" type="range" min="6" max="24" value="12">
+            <label class="check-row"><input id="customItems" type="checkbox"> 使用自定义物品</label>
+            <textarea id="itemsInput" rows="5" placeholder="每行一个物品：重量,价值&#10;例如：&#10;2,6&#10;3,10&#10;4,12"></textarea>
+            <p class="field-help">也支持“名称,重量,价值”，例如：相机,3,12。</p>
+          </section>
+
+          <section class="control-group hidden" data-panel="union">
+            <label>节点数量 <span id="nodeValue">8</span></label>
+            <input id="nodeCount" type="range" min="5" max="14" value="8">
+            <label class="check-row"><input id="customEdges" type="checkbox"> 使用自定义边</label>
+            <textarea id="edgesInput" rows="5" placeholder="每行一条边：节点A,节点B&#10;例如：&#10;0,1&#10;1,2&#10;3,4"></textarea>
+            <p class="field-help">节点编号从 0 开始，范围需要小于节点数量。</p>
+          </section>
+
+          <section class="control-group hidden" data-panel="dijkstra">
+            <label>节点数量 <span id="dijkstraNodeValue">7</span></label>
+            <input id="dijkstraNodes" type="range" min="4" max="14" value="7">
+            <label>源点 <span id="sourceValue">0</span></label>
+            <input id="sourceNode" type="range" min="0" max="13" value="0">
+            <label>终点 <span id="targetValue">6</span></label>
+            <input id="targetNode" type="range" min="0" max="13" value="6">
+            <label class="check-row"><input id="customWeightedEdges" type="checkbox"> 使用自定义带权边</label>
+            <textarea id="weightedEdgesInput" rows="5" placeholder="每行一条边：节点A,节点B,权重&#10;例如：&#10;0,1,4&#10;1,2,2&#10;0,3,7"></textarea>
+          </section>
+
+          <section class="control-group hidden" data-panel="topo">
+            <label>节点数量 <span id="topoNodeValue">8</span></label>
+            <input id="topoNodes" type="range" min="4" max="14" value="8">
+            <label class="check-row"><input id="customTopoEdges" type="checkbox"> 使用自定义有向边</label>
+            <textarea id="topoEdgesInput" rows="5" placeholder="每行一条有向边：起点,终点&#10;例如：&#10;0,2&#10;1,2&#10;2,3"></textarea>
+            <p class="field-help">如果输入形成环，执行观察器会提示无法得到完整拓扑序。</p>
+          </section>
+
+          <section class="control-group hidden" data-panel="kmp">
+            <label>文本串</label>
+            <textarea id="kmpText" rows="3" placeholder="ababcabcabababd">ababcabcabababd</textarea>
+            <label>模式串</label>
+            <textarea id="kmpPattern" rows="2" placeholder="ababd">ababd</textarea>
+          </section>
+
+          <section class="control-group hidden" data-panel="quick">
+            <label>数组规模 <span id="sortCountValue">12</span></label>
+            <input id="sortCount" type="range" min="6" max="24" value="12">
+            <label class="check-row"><input id="customArray" type="checkbox"> 使用自定义数组</label>
+            <textarea id="arrayInput" rows="4" placeholder="输入整数，逗号或空格分隔&#10;例如：42, 17, 8, 99, 23"></textarea>
+          </section>
+
+          <section class="control-group hidden" data-panel="bfs">
+            <label>节点数量 <span id="bfsNodeValue">8</span></label>
+            <input id="bfsNodes" type="range" min="5" max="14" value="8">
+            <label>起点 <span id="bfsStartValue">0</span></label>
+            <input id="bfsStart" type="range" min="0" max="13" value="0">
+            <label class="check-row"><input id="customBfsEdges" type="checkbox"> 使用自定义无向边</label>
+            <textarea id="bfsEdgesInput" rows="5" placeholder="每行一条边：节点A,节点B&#10;例如：&#10;0,1&#10;0,2&#10;1,3&#10;2,4"></textarea>
+          </section>
+
+          <section class="control-group hidden" data-panel="dfs">
+            <label>节点数量 <span id="dfsNodeValue">8</span></label>
+            <input id="dfsNodes" type="range" min="5" max="14" value="8">
+            <label>起点 <span id="dfsStartValue">0</span></label>
+            <input id="dfsStart" type="range" min="0" max="13" value="0">
+            <label class="check-row"><input id="customDfsEdges" type="checkbox"> 使用自定义无向边</label>
+            <textarea id="dfsEdgesInput" rows="5" placeholder="每行一条边：节点A,节点B&#10;例如：&#10;0,1&#10;0,2&#10;2,5&#10;5,6"></textarea>
+          </section>
+
+          <section class="control-group hidden" data-panel="binary">
+            <label>数组规模 <span id="binaryCountValue">14</span></label>
+            <input id="binaryCount" type="range" min="6" max="28" value="14">
+            <label>目标值</label>
+            <input id="binaryTarget" type="number" value="42">
+            <label class="check-row"><input id="customBinaryArray" type="checkbox"> 使用自定义有序数组</label>
+            <textarea id="binaryArrayInput" rows="4" placeholder="输入整数，逗号或空格分隔&#10;例如：3, 8, 13, 21, 34, 42, 55"></textarea>
+          </section>
+
+          <section class="control-group hidden" data-panel="merge">
+            <label>数组规模 <span id="mergeCountValue">12</span></label>
+            <input id="mergeCount" type="range" min="6" max="24" value="12">
+            <label class="check-row"><input id="customMergeArray" type="checkbox"> 使用自定义数组</label>
+            <textarea id="mergeArrayInput" rows="4" placeholder="输入整数，逗号或空格分隔&#10;例如：38, 12, 91, 7, 44, 26"></textarea>
+          </section>
+
+          <section class="control-group hidden" data-panel="trie">
+            <label>单词集合</label>
+            <textarea id="trieWords" rows="5" placeholder="每行一个英文单词&#10;algo&#10;all&#10;also&#10;tree&#10;trie">algo
+all
+also
+tree
+trie
+trial</textarea>
+            <label>查询单词</label>
+            <input id="trieQuery" type="text" value="also">
+          </section>
+
+          <section class="control-group hidden" data-panel="fenwick">
+            <label>数组规模 <span id="fenwickCountValue">10</span></label>
+            <input id="fenwickCount" type="range" min="5" max="18" value="10">
+            <label>查询前缀 <span id="fenwickPrefixValue">6</span></label>
+            <input id="fenwickPrefix" type="range" min="1" max="18" value="6">
+            <label class="check-row"><input id="customFenwickArray" type="checkbox"> 使用自定义数组</label>
+            <textarea id="fenwickArrayInput" rows="4" placeholder="输入整数，逗号或空格分隔&#10;例如：4, 7, 1, 9, 3, 6"></textarea>
+          </section>
+
+          <section class="control-group hidden" data-panel="kruskal">
+            <label>节点数量 <span id="kruskalNodeValue">7</span></label>
+            <input id="kruskalNodes" type="range" min="4" max="14" value="7">
+            <label class="check-row"><input id="customKruskalEdges" type="checkbox"> 使用自定义带权边</label>
+            <textarea id="kruskalEdgesInput" rows="5" placeholder="每行一条边：节点A,节点B,权重&#10;例如：&#10;0,1,4&#10;0,2,7&#10;1,2,2&#10;2,3,5"></textarea>
+          </section>
+
+          <section class="control-group hidden" data-panel="sieve">
+            <label>筛选上界 <span id="sieveNValue">60</span></label>
+            <input id="sieveN" type="range" min="20" max="120" value="60">
+          </section>
+
+          <section class="control-group">
+            <label>参数预设</label>
+            <div class="preset-list" id="presetList"></div>
+            <label>案例管理</label>
+            <div class="case-actions">
+              <button id="pasteSample" type="button">粘贴样例</button>
+              <button id="saveCase" type="button">保存当前案例</button>
+              <button id="clearCases" type="button">清空保存</button>
+            </div>
+            <p class="field-help">从题面或样例区复制数据后点击“粘贴样例”，平台会尝试解析到当前算法。</p>
+            <div id="savedCases" class="saved-cases"></div>
+            <label>随机种子 <span id="seedValue">7</span></label>
+            <input id="seed" type="range" min="1" max="99" value="7">
+            <label>播放速度 <span id="speedValue">450ms</span></label>
+            <input id="speed" type="range" min="80" max="1200" step="10" value="450">
+          </section>
+
+          <div class="actions">
+            <button id="generate">生成</button>
+            <button id="prev">上一步</button>
+            <button id="play">播放</button>
+            <button id="next">下一步</button>
+            <button id="demoMode" type="button">演示模式</button>
+            <button id="stopDemo" type="button" disabled>停止演示</button>
+          </div>
+          <div class="shortcut-help">
+            <span>Space 播放/暂停</span>
+            <span>← 上一步</span>
+            <span>→ 下一步</span>
+            <span>R 重新生成</span>
+            <span>D 演示</span>
+            <span>Esc 关闭弹窗</span>
+          </div>
+        </aside>
+
+        <section class="workspace">
+          <div class="visual-shell" id="visualExportArea">
+            <div class="visual-head">
+              <div>
+                <span id="visualBadge">Live Trace</span>
+                <h2 id="visualTitle">执行过程</h2>
+                <p id="visualDesc">每一步状态都会从后端算法快照中恢复并绘制。</p>
+              </div>
+              <div class="legend" id="legend"></div>
+            </div>
+            <div class="canvas-frame">
+              <div id="astarView" class="viz"></div>
+              <div id="knapsackView" class="viz hidden"></div>
+              <div id="unionView" class="viz hidden"></div>
+              <div id="dijkstraView" class="viz hidden"></div>
+              <div id="topoView" class="viz hidden"></div>
+              <div id="kmpView" class="viz hidden"></div>
+              <div id="quickView" class="viz hidden"></div>
+              <div id="bfsView" class="viz hidden"></div>
+              <div id="dfsView" class="viz hidden"></div>
+              <div id="binaryView" class="viz hidden"></div>
+              <div id="mergeView" class="viz hidden"></div>
+              <div id="trieView" class="viz hidden"></div>
+              <div id="fenwickView" class="viz hidden"></div>
+              <div id="kruskalView" class="viz hidden"></div>
+              <div id="sieveView" class="viz hidden"></div>
+              <div id="conceptView" class="viz hidden"></div>
+            </div>
+          </div>
+        </section>
+
+        <aside class="panel inspector">
+          <div class="section-title">
+            <span>Execution</span>
+            <strong>执行观察器</strong>
+          </div>
+          <div class="step-card">
+            <div class="metric-row">
+              <span>当前步骤</span>
+              <strong id="stepCounter">0 / 0</strong>
+            </div>
+            <div class="progress"><span id="progressBar"></span></div>
+            <p id="message">点击生成开始。</p>
+          </div>
+
+          <div class="metric-grid" id="metricGrid">
+            <div>
+              <span>候选节点</span>
+              <strong id="metricA">0</strong>
+            </div>
+            <div>
+              <span>已访问</span>
+              <strong id="metricB">0</strong>
+            </div>
+            <div>
+              <span>路径长度</span>
+              <strong id="metricC">0</strong>
+            </div>
+          </div>
+
+          <div class="teach-box">
+            <div class="teach-head">
+              <span>讲解面板</span>
+              <strong id="complexityText">O(?)</strong>
+            </div>
+            <div class="teach-content">
+              <p id="ideaText">核心思想会随算法切换。</p>
+              <div class="teach-tags" id="sceneTags"></div>
+            </div>
+          </div>
+
+          <div class="pseudo-box">
+            <div class="trace-head">
+              <span>伪代码同步</span>
+              <strong id="pseudoStage">TRACE</strong>
+            </div>
+            <ol id="pseudoCode" class="pseudo-code"></ol>
+          </div>
+
+          <div class="code-box">
+            <div class="trace-head">
+              <span>源码同步</span>
+              <div id="codeLangTabs" class="lang-tabs"></div>
+            </div>
+            <pre id="sourceCode" class="source-code"></pre>
+          </div>
+
+          <div class="problem-box">
+            <div class="trace-head">
+              <span>题目案例</span>
+              <strong>PRACTICE</strong>
+            </div>
+            <div id="problemCases" class="problem-cases"></div>
+            <div id="problemDetail" class="problem-detail"></div>
+          </div>
+
+          <div class="edge-box">
+            <div class="trace-head">
+              <span>边界与反例</span>
+              <strong>ROBUST</strong>
+            </div>
+            <div id="edgeCases" class="edge-cases"></div>
+          </div>
+
+          <div class="project-box">
+            <div class="trace-head">
+              <span>项目说明</span>
+              <strong>README</strong>
+            </div>
+            <div id="projectBrief" class="project-brief"></div>
+          </div>
+
+          <div class="export-box">
+            <div class="trace-head">
+              <span>导出工具</span>
+              <strong>PORTFOLIO</strong>
+            </div>
+            <div class="export-actions">
+              <button id="exportPng" type="button">导出截图</button>
+              <button id="exportJson" type="button">导出 JSON</button>
+              <button id="exportReport" type="button">导出报告</button>
+            </div>
+          </div>
+
+          <div class="trace-box">
+            <div class="trace-head">
+              <span>状态快照</span>
+              <strong>JSON</strong>
+            </div>
+            <pre id="stateDump">{}</pre>
+          </div>
+        </aside>
+      </main>
+
+      <div id="catalogModal" class="catalog-modal hidden" role="dialog" aria-modal="true" aria-labelledby="catalogTitle">
+        <div class="catalog-panel">
+          <div class="catalog-head">
+            <div>
+              <span>OI Wiki Inspired Catalog</span>
+              <h2 id="catalogTitle">算法目录</h2>
+              <p>按 OI Wiki 的知识结构整理适合可视化的算法。已接入的算法可直接打开，未接入的作为扩展路线。</p>
+            </div>
+            <button id="closeCatalog" type="button">关闭</button>
+          </div>
+          <div class="catalog-toolbar">
+            <input id="catalogSearch" type="search" placeholder="搜索算法，例如：KMP、最短路、线段树">
+            <div id="catalogFilters" class="catalog-filters"></div>
+          </div>
+          <div id="catalogGrid" class="catalog-grid"></div>
+        </div>
+      </div>
+
+      <div id="complexityModal" class="catalog-modal hidden" role="dialog" aria-modal="true" aria-labelledby="complexityTitle">
+        <div class="catalog-panel complexity-panel">
+          <div class="catalog-head">
+            <div>
+              <span>Complexity Matrix</span>
+              <h2 id="complexityTitle">算法复杂度对比</h2>
+              <p>汇总已实现算法的时间复杂度、空间复杂度和典型应用场景，方便复习和答辩讲解。</p>
+            </div>
+            <button id="closeComplexity" type="button">关闭</button>
+          </div>
+          <div class="complexity-wrap">
+            <table class="complexity-table">
+              <thead>
+                <tr>
+                  <th>算法</th>
+                  <th>类别</th>
+                  <th>复杂度</th>
+                  <th>适用场景</th>
+                </tr>
+              </thead>
+              <tbody id="complexityBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="assistantModal" class="catalog-modal hidden" role="dialog" aria-modal="true" aria-labelledby="assistantTitle">
+        <div class="catalog-panel assistant-panel">
+          <div class="catalog-head">
+            <div>
+              <span>Open LLM Code Assistant</span>
+              <h2 id="assistantTitle">AI 代码助手</h2>
+              <p id="assistantMode">正在读取模型状态...</p>
+            </div>
+            <button id="closeAssistant" type="button">关闭</button>
+          </div>
+          <div class="assistant-grid">
+            <section class="assistant-card">
+              <div class="assistant-card-head">
+                <span>题解生成器</span>
+                <strong>Solution</strong>
+              </div>
+              <label>题目类型</label>
+              <select id="solveType">
+                <option>自动识别</option>
+                <option>图论最短路</option>
+                <option>动态规划</option>
+                <option>字符串</option>
+                <option>并查集</option>
+                <option>数组与排序</option>
+                <option>通用算法设计</option>
+              </select>
+              <label>难度</label>
+              <select id="solveDifficulty">
+                <option>简单</option>
+                <option selected>中等</option>
+                <option>困难</option>
+              </select>
+              <label>题目描述</label>
+              <textarea id="problemInput" rows="10" placeholder="粘贴算法题描述，例如：给定一个二维 0/1 网格，求从左上角到右下角的最短路径..."></textarea>
+              <div class="assistant-actions">
+                <button id="loadSolveExample" type="button">载入示例</button>
+                <button id="solveProblem" type="button">生成题解</button>
+              </div>
+              <div class="assistant-actions assistant-actions-triple">
+                <button id="classifyProblem" type="button">题型识别</button>
+                <button id="compareSolution" type="button">对比输出</button>
+                <button id="copySolveToCode" type="button">粘贴到代码区</button>
+              </div>
+              <pre id="classifyOutput" class="assistant-output assistant-mini-output">题型识别、RAG 命中和模板对比会显示在这里。</pre>
+              <pre id="solveOutput" class="assistant-output">等待输入题目描述。</pre>
+            </section>
+
+            <section class="assistant-card">
+              <div class="assistant-card-head">
+                <span>代码风格检查器</span>
+                <strong>Review</strong>
+              </div>
+              <label>语言</label>
+              <select id="reviewLanguage">
+                <option selected>Python</option>
+                <option>C++</option>
+              </select>
+              <label>待检查代码</label>
+              <textarea id="codeInput" rows="13" placeholder="粘贴你的 Python 或 C++ 代码，检查潜在 bug、边界条件和复杂度问题。"></textarea>
+              <div class="assistant-actions">
+                <button id="loadReviewExample" type="button">载入示例</button>
+                <button id="reviewCode" type="button">检查代码</button>
+              </div>
+              <label>样例输入 stdin（仅 Python 运行）</label>
+              <textarea id="testInput" rows="4" placeholder="例如：&#10;5&#10;1 2 3 4 5"></textarea>
+              <div class="assistant-actions">
+                <button id="testPython" type="button">运行样例</button>
+                <button id="clearAssistantOutputs" type="button">清空输出</button>
+              </div>
+              <pre id="testOutput" class="assistant-output assistant-mini-output">可运行 Python 样例，检查 stdout、stderr 和超时。</pre>
+              <pre id="reviewOutput" class="assistant-output">等待输入代码。</pre>
+            </section>
+
+            <section class="assistant-card assistant-card-wide">
+              <div class="assistant-card-head">
+                <span>项目级优化链路</span>
+                <strong>RAG / LoRA / Test</strong>
+              </div>
+              <div class="assistant-flow">
+                <div><strong>1</strong><span>题型识别</span><small>关键词打分与置信度</small></div>
+                <div><strong>2</strong><span>知识库检索</span><small>算法卡片增强提示词</small></div>
+                <div><strong>3</strong><span>结构化生成</span><small>题解、复杂度、多语言代码</small></div>
+                <div><strong>4</strong><span>规则 + 模型审查</span><small>稳定发现与语义补充</small></div>
+                <div><strong>5</strong><span>LoRA 深度优化</span><small>接入算法题解微调适配器</small></div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  </body>
+</html>

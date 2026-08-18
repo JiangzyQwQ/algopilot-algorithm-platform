@@ -1,0 +1,23 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+.venv/
+*.log
+
+# Local model files and training outputs
+models/
+algorithm-visual-platform/models/
+*.safetensors
+*.bin
+*.pt
+*.pth
+
+# Local caches
+.cache/
+.pytest_cache/
+.mypy_cache/
+wandb/
+runs/
+
+# Old standalone prototype kept locally; final repo uses the merged platform.
+llm-code-assistant/

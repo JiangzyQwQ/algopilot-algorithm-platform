@@ -1,0 +1,50 @@
+[
+  {
+    "title": "Dijkstra 最短路",
+    "type": "图论最短路",
+    "keywords": ["最短", "路径", "非负权", "源点", "终点", "dijkstra", "shortest", "dist"],
+    "summary": "适用于非负边权图。用优先队列维护当前最短候选距离，每次取出最小距离节点并松弛邻边。",
+    "pitfalls": ["负权边不能直接使用 Dijkstra", "C++ priority_queue 默认大根堆", "距离数组可能需要 long long"],
+    "complexity": "O((V+E)logV)"
+  },
+  {
+    "title": "0/1 背包动态规划",
+    "type": "动态规划",
+    "keywords": ["背包", "容量", "重量", "价值", "选或不选", "dp", "weight", "value"],
+    "summary": "状态通常表示前 i 个物品在容量 c 下的最优值，一维滚动时容量必须倒序枚举。",
+    "pitfalls": ["0/1 背包一维优化要倒序", "初始化要体现不可达状态", "注意容量为 0 的边界"],
+    "complexity": "O(nC)"
+  },
+  {
+    "title": "KMP 字符串匹配",
+    "type": "字符串",
+    "keywords": ["字符串", "匹配", "前缀", "模式串", "子串", "kmp", "pattern", "prefix"],
+    "summary": "通过前缀函数记录已匹配前缀的可复用长度，失配时按 pi 数组回退，避免重复扫描。",
+    "pitfalls": ["空模式串需要单独处理", "匹配成功后 j 应回退到 pi[j-1]", "下标从 0 或 1 开始要统一"],
+    "complexity": "O(n+m)"
+  },
+  {
+    "title": "并查集",
+    "type": "并查集",
+    "keywords": ["连通", "合并", "集合", "祖先", "省份", "union", "find", "connected"],
+    "summary": "维护每个集合的代表元，使用路径压缩和按大小合并支持高效连通性查询。",
+    "pitfalls": ["find 要返回根节点", "合并前先判断是否同根", "编号 1-based 与 0-based 容易混淆"],
+    "complexity": "均摊近似 O(alpha(n))"
+  },
+  {
+    "title": "双指针与滑动窗口",
+    "type": "数组与排序",
+    "keywords": ["数组", "双指针", "滑动窗口", "连续子数组", "区间", "nums", "window"],
+    "summary": "当区间满足单调扩张/收缩关系时，可用左右指针维护窗口并在线更新答案。",
+    "pitfalls": ["窗口收缩条件要和题意一致", "重复元素处理要谨慎", "排序后会丢失原下标信息"],
+    "complexity": "O(n) 或 O(nlogn)"
+  },
+  {
+    "title": "二分答案",
+    "type": "通用算法设计",
+    "keywords": ["最小化最大值", "最大化最小值", "单调", "二分", "答案", "check"],
+    "summary": "当答案具有可行性单调性时，二分枚举答案，并用 check 函数判断是否可行。",
+    "pitfalls": ["边界闭区间/开区间要统一", "check 函数必须单调", "返回 lo 还是 hi 要和模板匹配"],
+    "complexity": "O(logR * check)"
+  }
+]

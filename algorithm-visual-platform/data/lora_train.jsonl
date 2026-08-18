@@ -1,0 +1,8 @@
+{"instruction":"生成算法题结构化题解","input":"给定非负权有向图，求从 1 到 n 的最短路径。","output":"## 题意理解\n求单源到目标点的最短距离，边权非负。\n\n## 核心思路\n使用 Dijkstra，优先队列维护当前最短候选距离。\n\n## 复杂度分析\n时间复杂度 O((V+E)logV)，空间复杂度 O(V+E)。"}
+{"instruction":"生成算法题结构化题解","input":"有 n 个物品，每个物品有重量和价值，背包容量为 C，求最大价值。","output":"## 题意理解\n典型 0/1 背包，每个物品最多选一次。\n\n## 核心思路\n定义 dp[c] 表示容量 c 下最大价值，枚举物品时容量倒序更新。\n\n## 复杂度分析\n时间复杂度 O(nC)，空间复杂度 O(C)。"}
+{"instruction":"生成算法题结构化题解","input":"给定文本串和模式串，输出模式串在文本串中出现的位置。","output":"## 题意理解\n需要在线性时间内完成单模式串匹配。\n\n## 核心思路\n构造 KMP 前缀函数，失配时复用已匹配前缀。\n\n## 复杂度分析\n时间复杂度 O(n+m)，空间复杂度 O(m)。"}
+{"instruction":"生成算法题结构化题解","input":"给定若干合并操作和查询操作，判断两个节点是否连通。","output":"## 题意理解\n需要动态维护集合连通关系。\n\n## 核心思路\n使用并查集，find 做路径压缩，union 按大小合并。\n\n## 复杂度分析\n均摊复杂度近似 O(alpha(n))。"}
+{"instruction":"审查算法代码","input":"Python 代码使用 while True 但没有 break。","output":"## 潜在 bug\n存在无限循环风险。\n\n## 修改建议\n补充明确退出条件，或把循环条件写入 while 表达式。"}
+{"instruction":"审查算法代码","input":"C++ Dijkstra 使用 priority_queue<pair<int,int>> 且没有 greater。","output":"## 潜在 bug\npriority_queue 默认大根堆，最短路需要小根堆。\n\n## 修改建议\n使用 priority_queue<pair<int,int>, vector<pair<int,int>>, greater<pair<int,int>>>。"}
+{"instruction":"识别题型","input":"给定容量、重量、价值，求最大价值。","output":"题型：动态规划。理由：出现容量、重量、价值、最优值，符合背包模型。"}
+{"instruction":"识别题型","input":"给定字符串 s 和 pattern，判断 pattern 出现位置。","output":"题型：字符串。理由：出现模式串匹配，可考虑 KMP 或哈希。"}
